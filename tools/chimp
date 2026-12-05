@@ -29,10 +29,9 @@ fname = File.realpath(ARGV[0])
 require_relative "../lib/output/#{output}"
 goto = nil
 begin
-  grammy = Chimp::Parser::SimpleGrammar.parse File::read(fname), :fname => fname
+  grammy = Chimp::Parser::SimpleGrammar.new(:fname => fname).parse File::read(fname)
   screen = Chimp::Parser.const_get(output.capitalize).new fname
   screen.goto = goto if goto
-  grammy.prepare screen
   grammy.output screen
 rescue Chimp::Parser::ReloadEvent => e # refresh
   goto = e.goto

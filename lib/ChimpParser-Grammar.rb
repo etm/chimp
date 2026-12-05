@@ -3,7 +3,7 @@ require_relative 'ChimpParser'
 module Chimp
   class Parser
 
-    class SimpleGrammar < Grammar
+    class SimpleGrammar < ReDel::Grammar
       #### Patterns ####
       #### Name of pattern has to be the first parameter to pattern ####
       #### According to the names the methods are selected ####
@@ -34,6 +34,11 @@ module Chimp
       GP_INCREMENTAL = [ P_THEME, P_CENTER, P_RANGE, P_INCLUDE, P_STRONGRED, P_STRONGBLUE, P_STRONG, P_RED, P_BLUE ]
       GP_TEMPLATE    = GP_INCREMENTAL
       GP_CENTER      = [ P_STRONGRED, P_STRONGBLUE, P_STRONG, P_RED, P_BLUE ]
+
+      def initialize(parameters={})
+        super()
+        @parameters = parameters
+      end
 
       ### Optional functions called when a pattern occurs (m + patternname) ####
       def mP_INCLUDE(ts,ti,te)

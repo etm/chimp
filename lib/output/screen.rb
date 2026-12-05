@@ -152,13 +152,13 @@ module Chimp
         #{{{
         @scounter += 1
         @ccounter += 1
-        c.userdata = @ccounter
+        c.data = @ccounter
         #}}}
       end
       def mOP_SLIDES(c,tree)
         #{{{
         ### after a reload, skip the slides before the one we were on
-        raise TagSkipEvent if @goto && c.userdata < [@goto[0], @scounter].min
+        raise ReDel::TagSkipError if @goto && c.data <[@goto[0], @scounter].min
         @screen.clear
         lines = @screen.lines
         columns = @screen.columns
@@ -167,7 +167,7 @@ module Chimp
         @screen.print (lines > @size ? ("-"*(columns-1) + "^") : "-"*columns)
         @screen.set_pos 0, lines
         @screen.print @what
-        num = "#{c.userdata}/#{@scounter}"
+        num = "#{c.data}/#{@scounter}"
         @screen.set_pos columns-num.length+1, lines
         @screen.print num
         @screen.set_pos 0, 0
@@ -179,7 +179,7 @@ module Chimp
         @templates << [i+1, c.close-1]
       end
       def mOP_TEMPLATE(data)
-        raise TagSkipEvent
+        raise ReDel::TagSkipError
       end
 
       def mPP_INCREMENTAL(c,tree,i)
@@ -188,12 +188,12 @@ module Chimp
       def mOP_INCREMENTAL(c,tree)
         @x, @y = @screen.get_pos
         @drawn = []
-        c.userdata = { :x => @x, :y => @y, :drawn => @drawn }
+        c.data = { :x => @x, :y => @y, :drawn => @drawn }
       end
       #### the slide the incremental closing at i belongs to, which step it is, and how many steps the slide has
       def position(tree,i)
-        b = i.downto(0).find { |x| tree[x].class == OpenTag && tree[x].ttype == "P_SLIDES" }
-        steps = tree[b..tree[b].close].select { |t| t.class == CloseTag && t.ttype == "P_INCREMENTAL" }
+        b = i.downto(0).find { |x| tree[x].class == ReDel::OpenTag && tree[x].type == "P_SLIDES" }
+        steps = tree[b..tree[b].close].select { |t| t.class == ReDel::CloseTag && t.type == "P_INCREMENTAL" }
         [b, steps.index(tree[i]) + 1, steps.length]
       end
       private :position
@@ -207,7 +207,7 @@ module Chimp
         end
         ### on the first part of the first slide there is nothing to go back to
         pos = c.open-1
-        first = tree[pos].ttype == "P_SLIDES" && tree[0...pos].none? { |t| t.class == OpenTag && t.ttype == "P_SLIDES" }
+        first = tree[pos].type == "P_SLIDES" && tree[0...pos].none? { |t| t.class == ReDel::OpenTag && t.type == "P_SLIDES" }
         begin
           if @last == i
             lines = @screen.lines
@@ -225,17 +225,17 @@ module Chimp
           when :goto
             #{{{
             slide = slide.clamp(1, @scounter)
-            raise TagMoveEvent, tree.index { |t| t.class == OpenTag && t.ttype == "P_SLIDES" && t.userdata == slide }
+            raise TagMoveEvent, tree.index { |t| t.class == ReDel::OpenTag && t.type == "P_SLIDES" && t.data == slide }
             #}}}
           when :previous
             #{{{
             tag = tree[pos]
-            if tag.ttype == "P_SLIDES"
+            if tag.type == "P_SLIDES"
               raise TagMoveEvent, tree[pos-1].open
             end
-            if tag.ttype == "P_INCREMENTAL"
+            if tag.type == "P_INCREMENTAL"
               ### erase only what this step has drawn (pictures next to it stay), then wait at the end of the previous step again
-              step = tree[c.open].userdata
+              step = tree[c.open].data
               step[:drawn].each do |x1,y1,x2,y2,erase|
                 y1.upto(y2) do |y|
                   @screen.set_pos x1, y
@@ -251,7 +251,7 @@ module Chimp
             #{{{
             ### reparse the presentation (it may have changed) and return to the same slide and step
             b, step, steps = position(tree,i)
-            raise ReloadEvent, [tree[b].userdata, step]
+            raise ReloadEvent, [tree[b].data, step]
             #}}}
           when :exit
             @screen.finish

@@ -12,7 +12,7 @@ Make a cheap impression. Present via terminal.
 
 ```gem install cheap-impression-presenter```
 
-The ruby gems it needs (tty-screen, pastel, hexapdf) are installed with it. Some
+The ruby gems it needs (redel, tty-screen, pastel, hexapdf) are installed with it. Some
 features need external programs, which have to be installed separately (all are
 available in the usual linux distributions and homebrew):
 

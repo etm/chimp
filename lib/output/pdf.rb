@@ -152,14 +152,14 @@ module Chimp
       end #}}}
 
       def mOP_SLIDES(c,tree)
-        @page = c.userdata
+        @page = c.data
         @screen.clear
         template tree
       end
       #### every +++ step (animation frame) becomes a page of its own
       def mOP_INCREMENTAL(c,tree); end
       def mCP_INCREMENTAL(c,tree,i)
-        render
+        render_page
       end
 
       #### plugins only need to prepare things for the terminal
@@ -183,7 +183,7 @@ module Chimp
         [img, (width * @cw * h / w / @rowh).ceil]
       end #}}}
 
-      def render #{{{
+      def render_page #{{{
         return if @page.nil?
         canvas = @doc.pages.add([0, 0, WIDTH, HEIGHT]).canvas
         canvas.fill_color(@theme[:background]).rectangle(0, 0, WIDTH, HEIGHT).fill
@@ -221,7 +221,7 @@ module Chimp
       def baseline(y)
         top(y) - (@rowh + @fsize * 0.6) / 2
       end
-      private :render, :top, :baseline
+      private :render_page, :top, :baseline
 
     end
   end

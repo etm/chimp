@@ -13,13 +13,14 @@ Gem::Specification.new do |s|
   s.bindir           = 'tools'
   s.executables      = ['chimp']
 
-  s.required_ruby_version = '>=2.7.0'
+  s.required_ruby_version = '>=3.2'
 
   s.authors          = ['Juergen eTM Mangler']
 
   s.email            = 'juergen.mangler@gmail.com'
   s.homepage         = 'https://github.com/etm/chimp'
 
+  s.add_runtime_dependency 'redel', '~> 3.1'
   s.add_runtime_dependency 'tty-screen', '~> 0.8'
   s.add_runtime_dependency 'pastel', '~> 0.8'
   s.add_runtime_dependency 'hexapdf', '~> 1.0'
